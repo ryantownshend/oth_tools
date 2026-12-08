@@ -1,16 +1,15 @@
-import sys
 import json
+import sys
 from json import JSONDecodeError
+from pathlib import Path
 
 import click
-from pathlib import Path
+from loguru import logger
 from rich import box
 from rich.console import Console
 from rich.table import Table
-from loguru import logger
 
-
-from oth_tools.model import AREA_MAP, VIC_MAP, CABIN_MAP, TOOL_MAP, TOOL_NAMES, COSMETIC_MAP, UNLOCK_MAP, Vehicle
+from oth_tools.model import CABIN_MAP, Vehicle
 
 console = Console()
 
@@ -21,29 +20,30 @@ def split_typename(typename: str) -> str:
 
 def discover() -> Path | None:
     """
+    https://funselektor.notion.site/MANUAL-SAVE-MIGRATION-GUIDE-41b84e36aaa080b1bc5ec44652f9346f
+
     Check the following locations:
 
-        ~/Documents/My Games/over the hill/Saves/Player1.json
-        ~/AppData/LocalLow/Funselektor/over the hill/My Games/over the hill/Saves/Player1.json
+    <YourSteamID3> which is a short number (e.g. 1559741311).
+
+    ~/AppData/LocalLow/Funselektor/over the hill/Steam/<YourSteamID3>/Saves/Player1.json
 
     :return: the found Player1.json Path
     """
 
-    app_data = Path(
-        "~/AppData/LocalLow/Funselektor/over the hill/My Games/over the hill/Saves/Player1.json"
-    ).expanduser()
-    if app_data.exists():
-        return app_data
+    steam = Path("~/AppData/LocalLow/Funselektor/over the hill/Steam/").expanduser()
+    if not steam.exists():
+        logger.critical("Steam folder doesn't exist")
+        sys.exit(1)
 
-    app_data_beta = Path("~/AppData/LocalLow/Funselektor/over the hill/Steam/56990439/Saves/Player1.json").expanduser()
-    if app_data_beta.exists():
-        return app_data_beta
+    subfolders = [f.name for f in steam.iterdir() if f.is_dir()]
+    if len(subfolders) != 1:
+        logger.error(f"Found {len(subfolders)} subfolders in steam folder: {subfolders}")
+        sys.exit(2)
 
-    my_doc = Path("~/Documents/My Games/over the hill/Saves/Player1.json").expanduser()
-    if my_doc.exists():
-        return my_doc
-
-    return None
+    steamid = subfolders[0]
+    product = steam.joinpath(steamid).joinpath("Saves/Player1.json")
+    return product
 
 
 def backup_to(save_file: Path, filename: str = "Player1.json.bak001") -> None:
@@ -260,16 +260,30 @@ def poi(ctx: click.Context) -> None:
 
 @poi.command("list", help="List found poi")
 @click.option("--seen", is_flag=True, default=False, help="Show recently seen or changed poi")
+@click.option("--cabins", is_flag=True, default=False, help="Show cabins")
 @click.pass_context
-def list_poi(ctx: click.Context, seen: bool = False) -> None:
+def list_poi(ctx: click.Context, seen: bool = False, cabins: bool = False) -> None:
     logger.info(f"Listing found poi")
     save_file = ctx.obj["save_file"]
     data = load_data(save_file)
 
+    if cabins:
+        _list_poi_cabins(data)
+        sys.exit(0)
     if seen:
         _list_poi_seen(data)
     else:
         _list_poi_all(data)
+
+
+def _list_poi_cabins(data: dict) -> None:
+    for item in data["Profile"]["Inventory"]["VirtualItems"]:
+        type_name = split_typename(item["Type"])
+        data = item["Data"]
+        item_id = item["Data"]["ItemId"]
+        if item_id in CABIN_MAP:
+            console.print(CABIN_MAP[item_id])
+        # console.print(f"{type_name: >20s}: {data}")
 
 
 def _list_poi_all(data: dict) -> None:
@@ -359,6 +373,24 @@ def _get_poi(ctx: click.Context, poi_id: int) -> dict | None:
             return item
 
     return None
+
+
+@main.command("mechanic", help="Check the Mechanic Dreams")
+@click.pass_context
+def mechanic_main(ctx: click.Context) -> None:
+    logger.info("Mechanic Dreams")
+    save_file = ctx.obj["save_file"]
+    data = load_data(save_file)
+
+    seen_dreams = set(data["Profile"]["MechanicSeenDreams"])
+    console.print(seen_dreams)
+
+    expected_count = 48
+    count = len(seen_dreams)
+    if count < expected_count:
+        console.print(f"{count} seen, {expected_count - count} left to reveal.")
+    else:
+        console.print(f"All {expected_count} seen.")
 
 
 if __name__ == "__main__":

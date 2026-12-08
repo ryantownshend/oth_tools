@@ -66,17 +66,30 @@ CABIN_MAP: dict = {
     2612748625: {"name": "Rock Cradle Cabin", "map": "C3", "grid": "F6"},
     2555575997: {"name": "Crossroads Shelter", "map": "C3", "grid": "E4"},
     2367972595: {"name": "Similkameen Lodge", "map": "C3", "grid": "G3"},
+    1666318140: {"name": "Mjoll Basin Lodge", "map": "C3", "grid": "C3"},
+    1531397391: {"name": "God's Rest", "map": "C3", "grid": "D4"},
+    2274679499: {"name": "Porte du desert camp", "map": "A1", "grid": "E8"},
+    3764252565: {"name": "Crazy Gunther", "map": "A1", "grid": "E8"},
+    1683286937: {"name": "Istirahait El Hajj Camp", "map": "A1", "grid": "G7"},
+    1476983872: {"name": "Sama El Sakhr Camp", "map": "A1", "grid": "F6"},
+    1995749782: {"name": "Gharib El Kathib Camp", "map": "A1", "grid": "C7"},
+    2024248428: {"name": "Foret De Pierres Camp", "map": "A1", "grid": "B6"},
 }
 
 
-# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "C3", "grid": ""},
-# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "C3", "grid": ""},
-# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "C3", "grid": ""},
-# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "C3", "grid": ""},
-# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "C3", "grid": ""},
-# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "C3", "grid": ""},
-# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "C3", "grid": ""},
-# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "C3", "grid": ""},
+# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "A1", "grid": ""},
+# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "A1", "grid": ""},
+# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "A1", "grid": ""},
+# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "A1", "grid": ""},
+# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "A1", "grid": ""},
+# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "A1", "grid": ""},
+# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "A1", "grid": ""},
+# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "A1", "grid": ""},
+# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "A1", "grid": ""},
+# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "A1", "grid": ""},
+# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "A1", "grid": ""},
+# NNNNNNNNNN: {"name": "nnnnnnnnnnnn", "map": "A1", "grid": ""},
+
 
 # old bad?
 # 1749856058: {"name": "Elizabeth Lake Cabin", "map": "C1"},
@@ -93,7 +106,9 @@ TOOL_MAP: dict = {
 
 TOOL_NAMES = {v: k for k, v in TOOL_MAP.items()}
 
-COSMETIC_MAP: dict = {}
+COSMETIC_MAP: dict = {
+    2245315956: {"name": "Snowflake Antenna", "map": "C3", "grid": "C7"},
+}
 
 UNLOCK_MAP: dict = {}
 

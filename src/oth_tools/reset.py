@@ -15,11 +15,12 @@ Will reset crates / scenic views / recoveries / cabins / trails to be discoverab
 
 import argparse
 import json
-from json import JSONDecodeError
-
-from pathlib import Path
-import shutil
 import logging
+import shutil
+import sys
+from datetime import date
+from json import JSONDecodeError
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -30,29 +31,34 @@ def split_typename(typename: str) -> str:
 
 def discover() -> Path | None:
     """
+    https://funselektor.notion.site/MANUAL-SAVE-MIGRATION-GUIDE-41b84e36aaa080b1bc5ec44652f9346f
+
     Check the following locations:
 
-        ~/AppData/LocalLow/Funselektor/over the hill/My Games/over the hill/Saves/Player1.json
-        ~/Documents/My Games/over the hill/Saves/Player1.json
+    <YourSteamID3> which is a short number (e.g. 1559741311).
+
+    ~/AppData/LocalLow/Funselektor/over the hill/Steam/<YourSteamID3>/Saves/Player1.json
 
     :return: the found Player1.json Path
     """
-    app_data = Path(
-        "~/AppData/LocalLow/Funselektor/over the hill/My Games/over the hill/Saves/Player1.json"
-    ).expanduser()
-    if app_data.exists():
-        return app_data
+    steam = Path("~/AppData/LocalLow/Funselektor/over the hill/Steam/").expanduser()
+    if not steam.exists():
+        logger.critical("Steam folder doesn't exist")
+        sys.exit(1)
 
-    my_doc = Path("~/Documents/My Games/over the hill/Saves/Player1.json").expanduser()
-    if my_doc.exists():
-        return my_doc
+    subfolders = [f.name for f in steam.iterdir() if f.is_dir()]
+    if len(subfolders) != 1:
+        logger.error(f"Found {len(subfolders)} subfolders in steam folder: {subfolders}")
+        sys.exit(2)
 
-    return None
+    steamid = subfolders[0]
+    product = steam.joinpath(steamid).joinpath("Saves/Player1.json")
+    return product
 
 
-def backup_to(save_file: Path, filename: str | None) -> None:
-    if filename is None:
-        filename = f"{save_file.name}.backup"
+def make_backup(save_file: Path) -> None:
+    today = date.today()
+    filename = f"{save_file.name}-{today}.backup"
     logger.info(f"Backing up {save_file} to {filename}")
 
     if save_file.exists():
@@ -106,9 +112,10 @@ def main() -> None:
         save_file = Path(args.filename)
     else:
         save_file = discover()
-    print(save_file)
-    data = load_data(save_file)
 
+    make_backup(save_file)
+
+    data = load_data(save_file)
     reset_poi(data)
     save_data(data, save_file)
 
